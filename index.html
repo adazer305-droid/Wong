@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My Little World</title>
+<meta name="claude:search" content="A dreamy interactive night garden: a moonlit purple sky, drifting fireflies, lavender that grows from the ground and bursts into glowing sparks when touched, soft piano music, gentle typed letters, and a quiet sleep corner with a lullaby and timer. A small gift page that feels like a cozy mobile game scene.">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#f1e9ff;--soft:#bfaee8;--line:rgba(196,168,255,.3);--glass:rgba(22,11,52,.62);--glow:#d2b6ff;--warm:#ffd98c;--serif:"Cormorant Garamond",Georgia,"Times New Roman",serif;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{height:100%;margin:0;background:#07041a;color:var(--ink);font-family:var(--serif);overflow:hidden;-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
+button:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
+.glass{background:var(--glass);border:1px solid var(--line);border-radius:18px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#top{position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);display:flex;justify-content:space-between;align-items:flex-start;padding:12px 14px;pointer-events:none}
+#top>*{pointer-events:auto}
+#st{padding:9px 14px;font-size:15px;font-style:italic;line-height:1.5;color:var(--soft)}
+#st b{display:block;font-weight:500;font-size:18px;color:var(--ink)}
+#mus{width:46px;height:46px;border-radius:50%;font-size:22px;color:var(--soft);transition:.4s}
+#mus[aria-pressed=true]{color:var(--warm);box-shadow:0 0 18px rgba(255,217,140,.35)}
+#nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 14px);display:flex;gap:4px;padding:5px;border-radius:999px}
+#nav button{padding:9px 16px;border-radius:999px;font-size:17px;color:var(--soft);transition:.4s}
+#nav button.on{background:rgba(160,120,255,.25);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.panel{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 78px);width:min(92vw,460px);box-sizing:border-box;transform:translate(-50%,16px);padding:20px 22px;opacity:0;pointer-events:none;transition:opacity .6s,transform .6s}
+.panel.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#ltxt{font-size:23px;font-style:italic;line-height:1.45;min-height:6.4em}
+#ltxt::after{content:"|";opacity:.5;animation:bl 1s steps(2) infinite}
+@keyframes bl{50%{opacity:0}}
+.chips{display:flex;gap:8px;justify-content:center;margin-top:12px;font-size:16px}
+.chips button{padding:7px 14px;border-radius:999px;border:1px solid var(--line);color:var(--soft)}
+.chips button.on{background:rgba(255,217,140,.18);color:var(--warm);border-color:rgba(255,217,140,.4)}
+#sleep{text-align:center}
+#ring{width:90px;height:90px;margin:2px auto 12px;border-radius:50%;background:radial-gradient(circle,rgba(225,208,255,.9),rgba(150,110,255,.25) 60%,transparent 72%);animation:br 8s ease-in-out infinite}
+@keyframes br{50%{transform:scale(1.35);opacity:.6}}
+#sleep h2{margin:0;font-size:26px;font-style:italic;font-weight:500}
+#sleep p{margin:4px 0 14px;color:var(--soft);font-size:18px}
+.btn{padding:12px 26px;border-radius:999px;border:1px solid var(--line);font-size:20px;background:rgba(160,120,255,.2)}
+#tmnote{color:var(--soft);font-size:16px;margin-top:10px;min-height:1.3em;font-style:italic}
+#hint{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 80px);text-align:center;font-size:19px;font-style:italic;color:var(--soft);opacity:0;pointer-events:none;transition:opacity 1.2s}
+#intro{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(ellipse at center,rgba(7,4,26,.4),rgba(7,4,26,.82));transition:opacity 1.8s;z-index:5}
+#intro.off{opacity:0;pointer-events:none}
+#intro p{margin:0;font-size:clamp(27px,6.6vw,46px);font-style:italic;line-height:1.3;opacity:0;animation:fi 2.4s forwards}
+#intro p+p{animation-delay:1.6s}
+#enter{margin-top:36px;padding:15px 32px;font-size:23px;font-style:italic;border-radius:999px;border:1px solid var(--glow);background:rgba(160,120,255,.18);box-shadow:0 0 28px rgba(190,150,255,.35);opacity:0;animation:fi 2s 3.4s forwards}
+@keyframes fi{to{opacity:1}}
+@media (prefers-reduced-motion:reduce){#ring{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="intro">
+  <p>Somewhere in the world,</p>
+  <p>a little garden was waiting for you.</p>
+  <button id="enter">Enter my little world ♡</button>
+</div>
+
+<div id="top">
+  <div id="st" class="glass"><b>Midnight</b><span id="lv">Lavender: waiting…</span><br><span>Fireflies: awake</span></div>
+  <button id="mus" class="glass" aria-pressed="false" aria-label="Piano music on or off">♪</button>
+</div>
+
+<div id="hint">Touch the lavender</div>
+
+<section id="letters" class="panel glass">
+  <div id="ltxt"></div>
+  <div class="chips"><button id="next">Another letter</button></div>
+</section>
+
+<section id="sleep" class="panel glass">
+  <div id="ring"></div>
+  <h2>Little Moon Corner</h2>
+  <p>Close your eyes. The garden will keep watch.</p>
+  <button class="btn" id="lull">Play lullaby</button>
+  <div class="chips" id="tm"><button data-min="15">15 min</button><button data-min="30">30 min</button><button data-min="60">60 min</button></div>
+  <div id="tmnote"></div>
+</section>
+
+<nav id="nav" class="glass">
+  <button data-m="garden" class="on">✿ Garden</button>
+  <button data-m="letters">✉︎ Letters</button>
+  <button data-m="sleep">☾ Sleep</button>
+</nav>
+
+<script>
+(()=>{
+/* ---- Edit the letters here ---- */
+const LETTERS=[
+"Hi, you. I made this little corner so you’d have somewhere quiet to rest for a minute.",
+"If today felt loud or heavy, you can set it down here. The garden doesn’t mind waiting.",
+"Lavender takes its time to grow, and it’s still one of the loveliest things at night. You’re allowed to be slow, too.",
+"Nothing is asked of you here. No replies, no rush. Only the fireflies, the moon, and a little quiet.",
+"I hope something small and kind finds you today. A good song, a warm drink, a soft laugh.",
+"When you’re ready to sleep, there’s a lullaby waiting in the Sleep corner. Rest well."
+];
+const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s),cv=$("#c"),cx=cv.getContext("2d");
+const R=Math.random,TAU=Math.PI*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+let W,H,dpr,bg,mx,my,mr,stars=[],plants=[],flies=[],parts=[],entered=false,growT=0,mode="garden",dim=0,dimT=0,T=0,TF=0,last=0,bloomed=0;
+
+function size(){
+  dpr=Math.min(devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;
+  cv.width=W*dpr;cv.height=H*dpr;
+  bg=document.createElement("canvas");bg.width=cv.width;bg.height=cv.height;
+  const b=bg.getContext("2d");b.scale(dpr,dpr);
+  const hz=H*.48;
+  let g=b.createLinearGradient(0,0,0,hz);g.addColorStop(0,"#080318");g.addColorStop(.6,"#24105a");g.addColorStop(1,"#5b2d8f");
+  b.fillStyle=g;b.fillRect(0,0,W,hz+1);
+  g=b.createLinearGradient(0,hz,0,H*.58);g.addColorStop(0,"#2a1760");g.addColorStop(1,"#0d0630");
+  b.fillStyle=g;b.fillRect(0,hz,W,H*.1+1);
+  g=b.createLinearGradient(0,H*.58,0,H);g.addColorStop(0,"#130b36");g.addColorStop(1,"#050212");
+  b.fillStyle=g;b.fillRect(0,H*.58,W,H*.42);
+  mx=W*(W<H?.72:.78);my=H*.17;mr=Math.min(W,H)*.075;
+  g=b.createRadialGradient(mx,my,mr*.2,mx,my,mr);g.addColorStop(0,"#fff");g.addColorStop(1,"#d9c4f5");
+  b.fillStyle=g;b.beginPath();b.arc(mx,my,mr,0,TAU);b.fill();
+  stars=Array.from({length:Math.round(W*H/5500)},()=>({x:R()*W,y:R()*H*.46,r:R()*1.2+.3,p:R()*TAU,s:R()*2+.6}));
+  flies=Array.from({length:Math.round(clamp(W/11,18,60))},()=>({x:R()*W,y:H*(.3+R()*.65),ax:30+R()*70,ay:15+R()*40,s:.15+R()*.35,p:R()*TAU,q:R()*TAU}));
+  plants=[];bloomed=0;
+  const y0=H*.62,y1=H*.97,rows=9,base=Math.min(H*.15,W*.22),gap=Math.max(30,W/18);
+  for(let r=0;r<rows;r++){
+    const d=r/(rows-1),s=.45+.9*d,y=y0+(y1-y0)*d,n=Math.ceil(W/(gap*s));
+    for(let i=0;i<=n;i++)plants.push({x:(i+R()*.8-.2)*W/n,y:y+R()*8,s,d,h:base*s*(.8+R()*.45),dl:R()*11,g:0,b:0,bt:-1,ph:R()*TAU,hue:262+R()*16,px:0,py:0});
+  }
+  if(entered)lvl();
+}
+function lvl(){$("#lv").textContent=bloomed?"Lavender: "+bloomed+" blooming ♡":"Lavender: growing…"}
+
+function burst(x,y,n){for(let i=0;i<n&&parts.length<420;i++){const a=R()*TAU,v=14+R()*42;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-20,l:0,m:1.4+R()*1.5,r:1+R()*2.2,h:R()<.25?42:265+R()*40})}}
+
+function tree(x,h,w,seed){
+  const by=H*.6;cx.fillStyle="#0a0522";
+  cx.beginPath();cx.moveTo(x-w*.07,by);cx.lineTo(x-w*.035,by-h*.55);cx.lineTo(x+w*.035,by-h*.55);cx.lineTo(x+w*.07,by);cx.fill();
+  for(let i=0;i<9;i++){
+    const a=i/8*TAU+seed,sx=Math.sin(T*.5+i*1.7+seed)*4;
+    cx.beginPath();cx.arc(x+(i<8?Math.cos(a)*w*.28:0)+sx,by-h*.7+(i<8?Math.sin(a)*h*.14:0),w*.26,0,TAU);cx.fill();
+  }
+}
+
+function drawPlant(p,dt){
+  if(p.bt>=0&&T>=p.bt){if(!p.done){p.done=1;bloomed++;burst(p.px,p.py,7);lvl()}p.b=Math.min(1,p.b+dt*1.4)}
+  p.g=entered?clamp((T-growT-p.dl)/2.8,0,1):0;
+  const g=1-Math.pow(1-p.g,3);if(g<.01)return;
+  const s=p.s,tx=p.x+Math.sin(T*.8+p.ph)*3.5*s*g,ty=p.y-p.h*g,cyp=p.y-p.h*g*.5,bl=p.b;
+  cx.strokeStyle="hsl(250,30%,"+(10+9*p.d)+"%)";cx.lineWidth=1.4*s+.4;
+  cx.beginPath();cx.moveTo(p.x,p.y);cx.quadraticCurveTo(p.x,cyp,tx,ty);cx.stroke();
+  for(let i=0;i<11;i++){
+    const u=i/10,t=.4+.6*u,q=1-t,x=q*q*p.x+2*q*t*p.x+t*t*tx,y=q*q*p.y+2*q*t*cyp+t*t*ty;
+    const r=s*(3.4-1.9*u)*(1+.55*bl)*clamp(g*1.4-.2,.2,1);
+    cx.fillStyle="hsl("+(p.hue+bl*14)+","+(62+bl*20)+"%,"+(30+22*u+14*bl+6*p.d)+"%)";
+    cx.beginPath();cx.arc(x+(i%2?r:-r)*.7,y,r,0,TAU);cx.fill();
+  }
+  const t=.72,q=.28;p.px=q*q*p.x+2*q*t*p.x+t*t*tx;p.py=q*q*p.y+2*q*t*cyp+t*t*ty;
+  if(bl>.02){
+    cx.globalCompositeOperation="lighter";cx.fillStyle="rgba(200,160,255,"+.14*bl+")";
+    cx.beginPath();cx.arc(p.px,p.py,s*16*bl*(1+.15*Math.sin(T*2+p.ph)),0,TAU);cx.fill();
+    cx.globalCompositeOperation="source-over";
+  }
+}
+
+function frame(ts){
+  const dt=Math.min(.05,(ts-last)/1000||0);last=ts;T+=dt;TF+=dt*(mode==="sleep"?.35:1);
+  cx.setTransform(dpr,0,0,dpr,0,0);cx.drawImage(bg,0,0,W,H);
+  for(const s of stars){cx.fillStyle="rgba(255,255,255,"+(.3+.7*Math.abs(Math.sin(T*s.s*.6+s.p)))+")";cx.fillRect(s.x,s.y,s.r,s.r)}
+  cx.globalCompositeOperation="lighter";
+  const pulse=1+.12*Math.sin(T*.8),gm=cx.createRadialGradient(mx,my,mr,mx,my,mr*5*pulse);
+  gm.addColorStop(0,"rgba(190,150,255,.4)");gm.addColorStop(1,"rgba(190,150,255,0)");
+  cx.fillStyle=gm;cx.fillRect(mx-mr*6,my-mr*6,mr*12,mr*12);
+  cx.globalCompositeOperation="source-over";
+  const hz=H*.48,lh=H*.1;
+  for(let k=0;k<15;k++){
+    const w=mr*(.5+.7*Math.pow(Math.sin(k*1.3+T*1.2),2))*(1-k/22);
+    cx.fillStyle="rgba(230,215,255,"+.4*(1-k/16)+")";cx.fillRect(mx-w/2+Math.sin(T+k)*3,hz+4+k*lh/15,w,1.6);
+  }
+  const tw=Math.min(W*.42,H*.5);
+  tree(W*.04,H*.5,tw,0);tree(W*.97,H*.45,tw*.95,2);
+  const lx=W*.34,fl=.85+.15*Math.sin(T*7)*Math.sin(T*3.1);
+  cx.fillStyle="#0a0522";cx.fillRect(lx-1.5,H*.43,3,H*.17);
+  cx.fillStyle="#ffcf7a";cx.fillRect(lx-5,H*.41,10,14);
+  cx.globalCompositeOperation="lighter";
+  const gl=cx.createRadialGradient(lx,H*.42,0,lx,H*.42,80);gl.addColorStop(0,"rgba(255,190,100,"+.5*fl+")");gl.addColorStop(1,"rgba(255,190,100,0)");
+  cx.fillStyle=gl;cx.fillRect(lx-80,H*.42-80,160,160);
+  cx.globalCompositeOperation="source-over";
+  for(const p of plants)drawPlant(p,dt);
+  cx.globalCompositeOperation="lighter";
+  for(const f of flies){
+    const x=f.x+Math.sin(TF*f.s+f.p)*f.ax+Math.sin(TF*f.s*.4+f.q)*f.ax*.6,y=f.y+Math.cos(TF*f.s*.8+f.q)*f.ay,a=.55+.45*Math.sin(TF*f.s*6+f.p);
+    cx.fillStyle="rgba(255,214,120,"+.14*a+")";cx.beginPath();cx.arc(x,y,8,0,TAU);cx.fill();
+    cx.fillStyle="rgba(255,232,170,"+a+")";cx.beginPath();cx.arc(x,y,1.8,0,TAU);cx.fill();
+  }
+  for(let i=parts.length;i--;){
+    const q=parts[i];q.l+=dt;if(q.l>q.m){parts.splice(i,1);continue}
+    q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=.985;q.vy=q.vy*.985-6*dt;const a=1-q.l/q.m;
+    cx.fillStyle="hsla("+q.h+",95%,78%,"+a*.9+")";cx.beginPath();cx.arc(q.x,q.y,q.r*(1+.5*a),0,TAU);cx.fill();
+  }
+  cx.globalCompositeOperation="source-over";
+  dim+=(dimT-dim)*Math.min(1,dt*.8);
+  if(dim>.005){cx.fillStyle="rgba(3,1,12,"+dim+")";cx.fillRect(0,0,W,H)}
+  requestAnimationFrame(frame);
+}
+
+cv.addEventListener("pointerdown",e=>{
+  if(!entered)return;
+  const x=e.clientX,y=e.clientY;let hit=0;
+  for(const p of plants){
+    if(p.g<.4)continue;const d=Math.hypot(p.px-x,p.py-y);
+    if(d<28+36*p.s){hit++;if(p.bt<0)p.bt=T+d*.004;else burst(p.px,p.py,3)}
+  }
+  burst(x,y,hit?5:10);$("#hint").style.opacity=0;
+});
+
+/* ---- Audio: piano for the garden, music-box lullaby for sleep (both composed here) ---- */
+let ac,aud=null,tmr,sleepT;
+const mid=n=>440*Math.pow(2,(n-69)/12);
+function nt(out,n,t,d,v,box){
+  const f=mid(n),o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain(),g2=ac.createGain();
+  o.type=box?"sine":"triangle";o2.type="sine";o.frequency.value=f;o2.frequency.value=f*(box?4:2);g2.gain.value=box?.16:.25;
+  o2.connect(g2);g2.connect(g);o.connect(g);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  g.connect(out);o.start(t);o2.start(t);o.stop(t+d+.05);o2.stop(t+d+.05);
+}
+function sched(k,out,t){
+  if(k==="lull"){
+    const B=.85,ch=[[48,52,55],[45,48,52],[41,45,48],[43,47,50],[48,52,55],[41,45,48],[43,47,50],[48,52,55]];
+    const m=[[[76,2],[74,1]],[[72,2],[69,1]],[[67,1],[69,1],[72,1]],[[74,3]],[[76,2],[79,1]],[[81,2],[79,1]],[[76,1],[74,1],[72,1]],[[72,3]]];
+    m.forEach((bar,i)=>{let b=0;bar.forEach(([n,d])=>{nt(out,n,t+(i*3+b)*B,2.4,.2,1);b+=d});ch[i].forEach((n,j)=>nt(out,n+12,t+(i*3+j)*B,1.8,.1,1))});
+    return 26*B;
+  }
+  const E=.56,pr=[[57,60,64],[53,57,60],[60,64,67],[55,59,62]],ml=[[81,76],[77,72],[79,76],[74,71]],ix=[0,1,2,1,2,1,2,1];
+  for(let c=0;c<4;c++){nt(out,pr[c][0]-12,t+c*8*E,3,.2);for(let i=0;i<8;i++){const tt=t+(c*8+i)*E;nt(out,pr[c][ix[i]],tt,2.2,.15);if(i%4===0)nt(out,ml[c][i/4],tt,2.8,.2)}}
+  return 32*E;
+}
+function ui(){
+  $("#mus").setAttribute("aria-pressed",!!(aud&&aud.kind==="piano"));
+  $("#lull").textContent=aud&&aud.kind==="lull"?"Pause lullaby":"Play lullaby";
+}
+function stop(f=1.5){
+  if(!aud)return;const a=aud;aud=null;clearTimeout(tmr);
+  const n=ac.currentTime;a.master.gain.cancelScheduledValues(n);a.master.gain.setValueAtTime(a.master.gain.value,n);a.master.gain.linearRampToValueAtTime(0,n+f);
+  setTimeout(()=>{try{a.master.disconnect();a.lp.disconnect()}catch(e){}},(f+3)*1000);ui();
+}
+function play(kind){
+  stop(.4);
+  ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();
+  const master=ac.createGain(),lp=ac.createBiquadFilter(),dl=ac.createDelay(1),fb=ac.createGain(),wet=ac.createGain();
+  master.gain.value=kind==="lull"?.9:.7;lp.type="lowpass";lp.frequency.value=2400;dl.delayTime.value=.42;fb.gain.value=.38;wet.gain.value=.45;
+  master.connect(lp);lp.connect(ac.destination);lp.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(wet);wet.connect(ac.destination);
+  const me=aud={kind,master,lp};let t0=ac.currentTime+.1;
+  const loop=()=>{if(aud!==me)return;t0+=sched(kind,master,t0);tmr=setTimeout(loop,Math.max(500,(t0-ac.currentTime-1.5)*1000))};
+  loop();ui();
+}
+
+/* ---- Letters ---- */
+let li=0,ty,cur="";
+function typeLetter(){
+  clearInterval(ty);cur=LETTERS[li++%LETTERS.length];const el=$("#ltxt");let i=0;el.textContent="";
+  ty=setInterval(()=>{el.textContent=cur.slice(0,++i);if(i>=cur.length)clearInterval(ty)},42);
+}
+$("#next").onclick=typeLetter;
+$("#ltxt").onclick=()=>{clearInterval(ty);$("#ltxt").textContent=cur};
+
+/* ---- Modes ---- */
+function setMode(m){
+  mode=m;$$("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.m===m));
+  $("#letters").classList.toggle("on",m==="letters");$("#sleep").classList.toggle("on",m==="sleep");
+  dimT=m==="sleep"?.42:0;if(m!=="garden")$("#hint").style.opacity=0;
+  if(m==="letters"&&!cur)typeLetter();
+}
+$$("#nav button").forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+$("#mus").onclick=()=>aud&&aud.kind==="piano"?stop():play("piano");
+$("#lull").onclick=()=>aud&&aud.kind==="lull"?stop():play("lull");
+$$("#tm button").forEach(b=>b.onclick=()=>{
+  const was=b.classList.contains("on");clearTimeout(sleepT);$$("#tm button").forEach(x=>x.classList.remove("on"));
+  if(was){$("#tmnote").textContent="";return}
+  b.classList.add("on");const m=+b.dataset.min;$("#tmnote").textContent="The lullaby will fade away in "+m+" minutes.";
+  if(!(aud&&aud.kind==="lull"))play("lull");
+  sleepT=setTimeout(()=>{stop(10);dimT=.94;$("#tmnote").textContent="Sweet dreams."},m*6e4);
+});
+$("#enter").onclick=()=>{
+  entered=true;growT=T;$("#intro").classList.add("off");lvl();play("piano");
+  setTimeout(()=>{if(mode==="garden")$("#hint").style.opacity=1},2500);
+  setTimeout(()=>$("#hint").style.opacity=0,16000);
+};
+
+addEventListener("resize",size);size();requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
